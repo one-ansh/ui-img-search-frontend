@@ -325,21 +325,29 @@
   border-radius: 12px;
   padding: 1rem;
   border: 1px solid rgba(78, 204, 163, 0.2);
+  min-height: 300px;
+  overflow: auto;
 }
 
 .modal-image-large {
   padding: 1.5rem;
+  max-height: 85vh;
+  overflow: auto;
 }
 
 .modal-image {
+  width: auto;
+  height: auto;
   max-width: 100%;
-  max-height: 700px;
+  max-height: 70vh;
   object-fit: contain;
   border-radius: 8px;
+  display: block;
+  margin: 0 auto;
 }
 
 .modal-image-large .modal-image {
-  max-height: 900px;
+  max-height: 80vh;
 }
 
 .modal-details {

@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import axios from 'axios';
-import { Search, Grid as GridIcon, Loader, Trash2, Lock, Edit2 } from 'lucide-react';
+import { Search, Grid as GridIcon, Loader, Trash2, Lock } from 'lucide-react';
+import { API_BASE_URL,STATIC_BASE_URL } from '../api/config';
 import './ComponentGallery.css';
 
 const ComponentGallery = () => {
@@ -15,16 +16,8 @@ const ComponentGallery = () => {
   const [deleteError, setDeleteError] = useState('');
   const [componentToDelete, setComponentToDelete] = useState(null);
   
-  // Edit component states
-  const [showEditModal, setShowEditModal] = useState(false);
-  const [componentToEdit, setComponentToEdit] = useState(null);
-  const [editFormData, setEditFormData] = useState({
-    name: '',
-    type: '',
-    description: ''
-  });
-  const [editError, setEditError] = useState('');
-  const [editLoading, setEditLoading] = useState(false);
+  // Success message state
+  const [successMessage, setSuccessMessage] = useState('');
 
   useEffect(() => {
     fetchComponents();
@@ -48,7 +41,7 @@ const ComponentGallery = () => {
     setError('');
 
     try {
-      const response = await axios.get('/api/components');
+      const response = await axios.get(`${API_BASE_URL}/components`);
       if (response.data.success) {
         setComponents(response.data.components);
         setFilteredComponents(response.data.components);
@@ -86,23 +79,26 @@ const ComponentGallery = () => {
     }
 
     try {
-      const response = await axios.delete('/api/delete-component', {
-        data: {
-          filename: componentToDelete.name,
-          password: deletePassword
-        }
+      // Use POST with _method parameter for maximum compatibility
+      // Backend accepts both DELETE and POST methods
+      const response = await axios.post(`${API_BASE_URL}/delete-component`, {
+        filename: componentToDelete.name,
+        password: deletePassword,
+        _method: 'DELETE'  // Backend recognizes this as DELETE operation
       });
 
       if (response.data.success) {
         // Remove from components list
         setComponents(components.filter(c => c.name !== componentToDelete.name));
         setShowDeleteConfirm(false);
-        setComponentToDelete(null);
-        setDeletePassword('');
         
         // Show success message
         const deletedName = componentToDelete?.metadata?.name || componentToDelete?.name || 'Component';
-        alert(`✓ ${deletedName} deleted successfully!`);
+        setSuccessMessage(`${deletedName} deleted successfully!`);
+        setTimeout(() => setSuccessMessage(''), 3000);
+        
+        setComponentToDelete(null);
+        setDeletePassword('');
       }
     } catch (err) {
       setDeleteError(err.response?.data?.error || 'Failed to delete component');
@@ -114,69 +110,6 @@ const ComponentGallery = () => {
     setComponentToDelete(null);
     setDeletePassword('');
     setDeleteError('');
-  };
-
-  const handleEditClick = (component, e) => {
-    e.stopPropagation();
-    setComponentToEdit(component);
-    setEditFormData({
-      name: component.metadata?.name || component.name,
-      type: component.metadata?.type || '',
-      description: component.metadata?.description || ''
-    });
-    setShowEditModal(true);
-    setEditError('');
-  };
-
-  const handleEditInputChange = (e) => {
-    const { name, value } = e.target;
-    setEditFormData(prev => ({
-      ...prev,
-      [name]: value
-    }));
-  };
-
-  const handleEditSubmit = async (e) => {
-    e.preventDefault();
-    
-    if (!editFormData.name.trim()) {
-      setEditError('Component name is required');
-      return;
-    }
-
-    setEditLoading(true);
-    setEditError('');
-
-    try {
-      const response = await axios.put('/api/update-component', {
-        old_filename: componentToEdit.name,
-        name: editFormData.name,
-        type: editFormData.type,
-        description: editFormData.description
-      });
-
-      if (response.data.success) {
-        // Refresh components list
-        await fetchComponents();
-        setShowEditModal(false);
-        setComponentToEdit(null);
-        
-        // Show success message
-        const updatedName = editFormData.name;
-        alert(`✓ ${updatedName} updated successfully!`);
-      }
-    } catch (err) {
-      setEditError(err.response?.data?.error || 'Failed to update component');
-    } finally {
-      setEditLoading(false);
-    }
-  };
-
-  const handleEditCancel = () => {
-    setShowEditModal(false);
-    setComponentToEdit(null);
-    setEditFormData({ name: '', type: '', description: '' });
-    setEditError('');
   };
 
   return (
@@ -210,6 +143,12 @@ const ComponentGallery = () => {
           </div>
         )}
 
+        {successMessage && (
+          <div className="success-message">
+            ✓ {successMessage}
+          </div>
+        )}
+
         {loading ? (
           <div className="loading-container">
             <Loader size={48} className="loading-spinner-icon" />
@@ -225,13 +164,6 @@ const ComponentGallery = () => {
               >
                 <div className="component-actions">
                   <button 
-                    className="edit-btn"
-                    onClick={(e) => handleEditClick(component, e)}
-                    title="Edit component"
-                  >
-                    <Edit2 size={18} />
-                  </button>
-                  <button 
                     className="delete-btn"
                     onClick={(e) => handleDeleteClick(component, e)}
                     title="Delete component"
@@ -241,7 +173,7 @@ const ComponentGallery = () => {
                 </div>
                 <div className="component-image-container">
                   <img
-                    src={`http://localhost:5000${component.image_url}`}
+                    src={`${STATIC_BASE_URL}${component.image_url}`}
                     alt={component.name}
                     className="component-image"
                     loading="lazy"
@@ -273,7 +205,7 @@ const ComponentGallery = () => {
               <div className="modal-body modal-body-large">
                 <div className="modal-image-container modal-image-large">
                   <img
-                    src={`http://localhost:5000${selectedComponent.image_url}`}
+                    src={`${STATIC_BASE_URL}${selectedComponent.image_url}`}
                     alt={selectedComponent.name}
                     className="modal-image"
                   />
@@ -342,102 +274,6 @@ const ComponentGallery = () => {
                     Delete Component
                   </button>
                 </div>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {showEditModal && (
-          <div className="modal-overlay" onClick={handleEditCancel}>
-            <div className="modal-content edit-modal" onClick={(e) => e.stopPropagation()}>
-              <button className="modal-close" onClick={handleEditCancel}>×</button>
-              <div className="edit-modal-body">
-                <div className="edit-icon-container">
-                  <Edit2 size={48} />
-                </div>
-                <h2 className="edit-title">Edit Component</h2>
-                <form onSubmit={handleEditSubmit}>
-                  <div className="form-group">
-                    <label>Component Name *</label>
-                    <input
-                      type="text"
-                      name="name"
-                      value={editFormData.name}
-                      onChange={handleEditInputChange}
-                      placeholder="Enter component name"
-                      className="input-field"
-                      required
-                    />
-                  </div>
-                  
-                  <div className="form-group">
-                    <label>Type</label>
-                    <select
-                      name="type"
-                      value={editFormData.type}
-                      onChange={handleEditInputChange}
-                      className="input-field"
-                    >
-                      <option value="">Select type</option>
-                      <option value="Button">Button</option>
-                      <option value="Input">Input</option>
-                      <option value="Card">Card</option>
-                      <option value="Modal">Modal</option>
-                      <option value="Form">Form</option>
-                      <option value="Navigation">Navigation</option>
-                      <option value="Table">Table</option>
-                      <option value="Icon">Icon</option>
-                      <option value="Layout">Layout</option>
-                      <option value="Static">Static</option>
-                      <option value="Solid">Solid</option>
-                      <option value="Other">Other</option>
-                    </select>
-                  </div>
-                  
-                  <div className="form-group">
-                    <label>Description</label>
-                    <textarea
-                      name="description"
-                      value={editFormData.description}
-                      onChange={handleEditInputChange}
-                      placeholder="Enter component description"
-                      className="textarea-field"
-                      rows="4"
-                    />
-                  </div>
-
-                  {editError && (
-                    <div className="error-message">{editError}</div>
-                  )}
-
-                  <div className="edit-actions">
-                    <button 
-                      type="button" 
-                      className="btn btn-secondary" 
-                      onClick={handleEditCancel}
-                      disabled={editLoading}
-                    >
-                      Cancel
-                    </button>
-                    <button 
-                      type="submit" 
-                      className="btn btn-primary"
-                      disabled={editLoading}
-                    >
-                      {editLoading ? (
-                        <>
-                          <Loader size={18} className="loading-spinner" />
-                          Updating...
-                        </>
-                      ) : (
-                        <>
-                          <Edit2 size={18} />
-                          Update Component
-                        </>
-                      )}
-                    </button>
-                  </div>
-                </form>
               </div>
             </div>
           </div>

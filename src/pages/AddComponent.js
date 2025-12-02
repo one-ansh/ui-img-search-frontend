@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import axios from 'axios';
 import { Upload, Plus, X, CheckCircle } from 'lucide-react';
+import { API_BASE_URL,STATIC_BASE_URL } from '../api/config';
 import './AddComponent.css';
 
 const AddComponent = () => {
@@ -102,7 +103,7 @@ const AddComponent = () => {
     submitData.append('description', formData.description);
 
     try {
-      const response = await axios.post('/api/add-component', submitData, {
+      const response = await axios.post(`${API_BASE_URL}/add-component`, submitData, {
         headers: {
           'Content-Type': 'multipart/form-data',
         },

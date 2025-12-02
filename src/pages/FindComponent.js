@@ -75,7 +75,7 @@ const FindComponent = () => {
     formData.append('top_k', '10');
 
     try {
-      const response = await axios.post('/api/search-similar', formData, {
+      const response = await axios.post('/comp-sherlock-api/search-similar', formData, {
         headers: {
           'Content-Type': 'multipart/form-data',
         },
@@ -172,7 +172,7 @@ const FindComponent = () => {
                 <div key={index} className="result-card" onClick={() => openResultModal(result)}>
                   <div className="result-rank">#{result.rank}</div>
                   <img
-                    src={`http://localhost:5000${result.image_url}`}
+                    src={result.image_url}
                     alt={result.name}
                     className="result-image"
                   />
@@ -202,7 +202,7 @@ const FindComponent = () => {
               <div className="modal-body modal-body-large">
                 <div className="modal-image-large">
                   <img
-                    src={`http://localhost:5000${selectedResult.image_url}`}
+                    src={selectedResult.image_url}
                     alt={selectedResult.name}
                     className="modal-image"
                   />
