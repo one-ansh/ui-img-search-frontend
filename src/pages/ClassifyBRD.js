@@ -1,4 +1,6 @@
 import React, { useState } from 'react';
+import axios from 'axios';
+import { API_BASE_URL } from '../api/config';
 import { FileText, Sparkles } from 'lucide-react';
 import './ClassifyBRD.css';
 
@@ -19,7 +21,7 @@ const ClassifyBRD = () => {
     setResult(null);
 
     try {
-      const response = await axios.post('/api/classify-brd', {
+      const response = await axios.post(`${API_BASE_URL}/classify-brd`, {
         text: brdText
       });
 
@@ -71,7 +73,7 @@ const ClassifyBRD = () => {
 Example: 'The user should be able to click a button to submit the form. The button should be interactive and provide visual feedback on hover and click states. Upon clicking, it should trigger form validation and submit the data to the backend.'"
               rows="12"
             />
-            
+
             <div className="button-group">
               <button
                 onClick={handleClassify}
@@ -90,7 +92,7 @@ Example: 'The user should be able to click a button to submit the form. The butt
                   </>
                 )}
               </button>
-              
+
               <button
                 onClick={clearForm}
                 className="btn btn-secondary"
@@ -131,7 +133,7 @@ Example: 'The user should be able to click a button to submit the form. The butt
                     <div
                       className="confidence-bar-fill"
                       style={{
-                        width: `${result.confidence * 100}%`,
+                        width: `${result.confidence * 100}% `,
                         backgroundColor: getConfidenceColor(result.confidence)
                       }}
                     />
@@ -162,20 +164,20 @@ Example: 'The user should be able to click a button to submit the form. The butt
                   <h4>What does this mean?</h4>
                   {result.classification === 'Solid Component' ? (
                     <p>
-                      This BRD describes a <strong>Solid/Interactive Component</strong> that includes 
-                      user interactions such as clicks, inputs, or dynamic behaviors. These components 
+                      This BRD describes a <strong>Solid/Interactive Component</strong> that includes
+                      user interactions such as clicks, inputs, or dynamic behaviors. These components
                       typically handle user actions and state changes.
                     </p>
                   ) : result.classification === 'Static Component' ? (
                     <p>
-                      This BRD describes a <strong>Static Component</strong> that primarily displays 
-                      information without significant user interaction. These components are typically 
+                      This BRD describes a <strong>Static Component</strong> that primarily displays
+                      information without significant user interaction. These components are typically
                       read-only or display-focused elements.
                     </p>
                   ) : (
                     <p>
-                      The classification is <strong>Uncertain</strong>. The BRD text may need more 
-                      specific details about interactivity or display behavior to determine the 
+                      The classification is <strong>Uncertain</strong>. The BRD text may need more
+                      specific details about interactivity or display behavior to determine the
                       component type accurately.
                     </p>
                   )}

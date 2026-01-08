@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import axios from 'axios';
 import { Upload, Search, X } from 'lucide-react';
+import { API_BASE_URL } from '../api/config';
 import './FindComponent.css';
 
 const FindComponent = () => {
@@ -11,6 +12,7 @@ const FindComponent = () => {
   const [error, setError] = useState('');
   const [dragOver, setDragOver] = useState(false);
   const [selectedResult, setSelectedResult] = useState(null);
+  const [visibleCount, setVisibleCount] = useState(5); // Show 5 results initially
 
   const handleFileSelect = (e) => {
     const file = e.target.files[0];
@@ -27,7 +29,7 @@ const FindComponent = () => {
 
     setSelectedImage(file);
     setError('');
-    
+
     const reader = new FileReader();
     reader.onloadend = () => {
       setPreviewUrl(reader.result);
@@ -38,7 +40,7 @@ const FindComponent = () => {
   const handleDrop = (e) => {
     e.preventDefault();
     setDragOver(false);
-    
+
     const file = e.dataTransfer.files[0];
     if (file) {
       processFile(file);
@@ -59,6 +61,7 @@ const FindComponent = () => {
     setPreviewUrl(null);
     setResults([]);
     setError('');
+    setVisibleCount(5); // Reset visible count
   };
 
   const searchSimilar = async () => {
@@ -75,7 +78,7 @@ const FindComponent = () => {
     formData.append('top_k', '10');
 
     try {
-      const response = await axios.post('/comp-sherlock-api/search-similar', formData, {
+      const response = await axios.post(`${API_BASE_URL}/search-similar`, formData, {
         headers: {
           'Content-Type': 'multipart/form-data',
         },
@@ -83,6 +86,7 @@ const FindComponent = () => {
 
       if (response.data.success) {
         setResults(response.data.results);
+        setVisibleCount(5); // Reset to show first 5 on new search
       } else {
         setError('Failed to search for similar components');
       }
@@ -166,9 +170,11 @@ const FindComponent = () => {
 
         {results.length > 0 && (
           <div className="results-section">
-            <h2 className="results-title">Top {results.length} Similar Components</h2>
+            <h2 className="results-title">
+              Showing {Math.min(visibleCount, results.length)} of {results.length} Similar Components
+            </h2>
             <div className="results-grid">
-              {results.map((result, index) => (
+              {results.slice(0, visibleCount).map((result, index) => (
                 <div key={index} className="result-card" onClick={() => openResultModal(result)}>
                   <div className="result-rank">#{result.rank}</div>
                   <img
@@ -189,6 +195,18 @@ const FindComponent = () => {
                 </div>
               ))}
             </div>
+
+            {/* Show More Button */}
+            {visibleCount < results.length && (
+              <div className="show-more-container">
+                <button
+                  className="btn btn-secondary show-more-btn"
+                  onClick={() => setVisibleCount(prev => prev + 5)}
+                >
+                  Show More ({results.length - visibleCount} remaining)
+                </button>
+              </div>
+            )}
           </div>
         )}
 
@@ -209,7 +227,7 @@ const FindComponent = () => {
                 </div>
                 <div className="modal-info">
                   <h2>{selectedResult.name}</h2>
-                  
+
                   <div className="info-section">
                     <h3>Similarity Score</h3>
                     <div className="similarity-badge">
