@@ -6,6 +6,7 @@ import Home from './pages/Home';
 import FindComponent from './pages/FindComponent';
 import AddComponent from './pages/AddComponent';
 import ComponentGallery from './pages/ComponentGallery';
+import AiFinder from './pages/AiFinder';
 import './App.css';
 
 function App() {
@@ -19,6 +20,7 @@ function App() {
           <Route path="/find-component" element={<FindComponent />} />
           <Route path="/add-component" element={<AddComponent />} />
           <Route path="/components-gallery" element={<ComponentGallery />} />
+          <Route path="/ai-finder" element={<AiFinder />} />
         </Routes>
       </div>
     </Router>
@@ -26,3 +28,4 @@ function App() {
 }
 
 export default App;
+

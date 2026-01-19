@@ -1,10 +1,12 @@
 import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import axios from 'axios';
-import { Upload, Search, X } from 'lucide-react';
-import { API_BASE_URL } from '../api/config';
+import { Upload, Search, X, Sparkles } from 'lucide-react';
+import { API_BASE_URL, STATIC_BASE_URL } from '../api/config';
 import './FindComponent.css';
 
 const FindComponent = () => {
+  const navigate = useNavigate();
   const [selectedImage, setSelectedImage] = useState(null);
   const [previewUrl, setPreviewUrl] = useState(null);
   const [results, setResults] = useState([]);
@@ -178,7 +180,7 @@ const FindComponent = () => {
                 <div key={index} className="result-card" onClick={() => openResultModal(result)}>
                   <div className="result-rank">#{result.rank}</div>
                   <img
-                    src={result.image_url}
+                    src={`${STATIC_BASE_URL}${result.image_url}`}
                     alt={result.name}
                     className="result-image"
                   />
@@ -207,6 +209,20 @@ const FindComponent = () => {
                 </button>
               </div>
             )}
+
+            {/* Try AI Search Link */}
+            <div className="try-ai-search-container">
+              <div className="try-ai-divider">
+                <span>Didn't find what you're looking for?</span>
+              </div>
+              <button
+                className="btn btn-ai try-ai-btn"
+                onClick={() => navigate('/ai-finder', { state: { image: selectedImage } })}
+              >
+                <Sparkles size={18} />
+                Try AI Search
+              </button>
+            </div>
           </div>
         )}
 
@@ -220,7 +236,7 @@ const FindComponent = () => {
               <div className="modal-body modal-body-large">
                 <div className="modal-image-large">
                   <img
-                    src={selectedResult.image_url}
+                    src={`${STATIC_BASE_URL}${selectedResult.image_url}`}
                     alt={selectedResult.name}
                     className="modal-image"
                   />
